@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>User Profile</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        {% comment %}
+                        Multiple avatar options for users without Google photos
+                        {% endcomment %}
+                        
+                        {% if user.socialaccount_set.all %}
+                            {% for account in user.socialaccount_set.all %}
+                                {% if account.provider == 'google' and account.extra_data.picture %}
+                                    <!-- Google profile picture -->
+                                    <img src="{{ account.extra_data.picture }}" 
+                                         alt="Profile Picture" 
+                                         class="img-fluid rounded-circle mb-3 profile-img"
+                                         style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #28a745;">
+                                {% else %}
+                                    <!-- Option 1: Colorful gradient avatar with initials -->
+                                    <div class="gradient-avatar rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                         style="width: 150px; height: 150px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: 3px solid #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                                        <span class="text-white" style="font-size: 48px; font-weight: bold;">
+                                            {% if user.first_name and user.last_name %}
+                                                {{ user.first_name.0 }}{{ user.last_name.0 }}
+                                            {% elif user.first_name %}
+                                                {{ user.first_name.0 }}{{ user.first_name.1|default:"" }}
+                                            {% elif account.extra_data.name %}
+                                                {% with account.extra_data.name|split:" " as name_parts %}
+                                                    {{ name_parts.0.0 }}{% if name_parts.1 %}{{ name_parts.1.0 }}{% endif %}
+                                                {% endwith %}
+                                            {% else %}
+                                                {{ user.username.0|upper }}
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    
+                                    <!-- Alternative avatars (uncomment to use different styles) -->
+                                    
+                                    {% comment %}
+                                    <!-- Option 2: Random colorful avatar -->
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                         style="width: 150px; height: 150px; background: linear-gradient(45deg, #FF6B6B, #4ECDC4); border: 3px solid #ffffff;">
+                                        <i class="fas fa-user fa-4x text-white"></i>
+                                    </div>
+                                    {% endcomment %}
+                                    
+                                    {% comment %}
+                                    <!-- Option 3: Material Design style avatar -->
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                         style="width: 150px; height: 150px; background: #2196F3; border: 3px solid #ffffff; box-shadow: 0 8px 16px rgba(33, 150, 243, 0.3);">
+                                        <i class="fas fa-user-circle fa-4x text-white"></i>
+                                    </div>
+                                    {% endcomment %}
+                                    
+                                    {% comment %}
+                                    <!-- Option 4: Gravatar-style geometric pattern -->
+                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                         style="width: 150px; height: 150px; background: repeating-linear-gradient(45deg, #606dbc, #606dbc 10px, #465298 10px, #465298 20px); border: 3px solid #ffffff;">
+                                        <span class="text-white font-weight-bold" style="font-size: 24px;">
+                                            {{ user.username.0|upper }}
+                                        </span>
+                                    </div>
+                                    {% endcomment %}
+                                    
+                                {% endif %}
+                            {% endfor %}
+                        {% else %}
+                            <!-- Default avatar for non-OAuth users -->
+                            <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                                 style="width: 150px; height: 150px; background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); border: 3px solid #ffffff; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                                <span class="text-white" style="font-size: 48px; font-weight: bold;">
+                                    {% if user.first_name and user.last_name %}
+                                        {{ user.first_name.0 }}{{ user.last_name.0 }}
+                                    {% elif user.first_name %}
+                                        {{ user.first_name.0 }}
+                                    {% else %}
+                                        {{ user.username.0|upper }}
+                                    {% endif %}
+                                </span>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Status indicator -->
+                        <div class="mt-2">
+                            {% if user.socialaccount_set.all %}
+                                {% for account in user.socialaccount_set.all %}
+                                    {% if account.extra_data.picture %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-image me-1"></i>Google Photo
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-info">
+                                            <i class="fas fa-user-circle me-1"></i>Default Avatar
+                                        </span>
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <span class="badge bg-primary">
+                                    <i class="fas fa-user me-1"></i>Local Account
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th>Name:</th>
+                                <td>
+                                    {% if user.socialaccount_set.all %}
+                                        {% for account in user.socialaccount_set.all %}
+                                            {{ account.extra_data.name|default:user.get_full_name|default:user.username }}
+                                        {% endfor %}
+                                    {% else %}
+                                        {{ user.get_full_name|default:user.username }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Username:</th>
+                                <td>{{ user.username }}</td>
+                            </tr>
+                            <tr>
+                                <th>Email:</th>
+                                <td>{{ user.email }}</td>
+                            </tr>
+                            <tr>
+                                <th>Date Joined:</th>
+                                <td>{{ user.date_joined|date:"F d, Y" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Login Method:</th>
+                                <td>
+                                    {% for account in user.socialaccount_set.all %}
+                                        <span class="badge bg-danger">
+                                            <i class="fab fa-google me-1"></i>
+                                            Google OAuth
+                                        </span>
+                                    {% empty %}
+                                        <span class="badge bg-primary">
+                                            <i class="fas fa-user me-1"></i>
+                                            Regular Account
+                                        </span>
+                                    {% endfor %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Profile Picture:</th>
+                                <td>
+                                    {% if user.socialaccount_set.all %}
+                                        {% for account in user.socialaccount_set.all %}
+                                            {% if account.extra_data.picture %}
+                                                <span class="text-success">
+                                                    <i class="fas fa-check-circle me-1"></i>
+                                                    Google Profile Photo
+                                                </span>
+                                            {% else %}
+                                                <span class="text-info">
+                                                    <i class="fas fa-info-circle me-1"></i>
+                                                    Using Generated Avatar
+                                                </span>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="text-primary">
+                                            <i class="fas fa-user-circle me-1"></i>
+                                            Default Avatar
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Account Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'account_logout' %}" class="btn btn-outline-danger w-100 mb-2">
+                    <i class="fas fa-sign-out-alt me-2"></i>
+                    Logout
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-home me-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+        
+        <!-- Avatar info card -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6><i class="fas fa-info-circle me-2"></i>Avatar Info</h6>
+            </div>
+            <div class="card-body">
+                <small class="text-muted">
+                    {% if user.socialaccount_set.all %}
+                        {% for account in user.socialaccount_set.all %}
+                            {% if account.extra_data.picture %}
+                                Your avatar is your Google profile picture. You can change it in your Google account settings.
+                            {% else %}
+                                You don't have a Google profile picture, so we've created a personalized avatar with your initials.
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        Your avatar is generated from your name initials. You can add a Google account to use your Google profile picture.
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom CSS for avatars -->
+<style>
+.gradient-avatar {
+    transition: all 0.3s ease;
+}
+.gradient-avatar:hover {
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}x

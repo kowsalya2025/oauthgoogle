@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body text-center">
+                <h1 class="card-title">Welcome to Django OAuth Demo</h1>
+                <p class="card-text">This is a demonstration of Google OAuth authentication in Django.</p>
+                
+                {% if user.is_authenticated %}
+                    <div class="alert alert-success">
+                        <h4>Hello, {{ user.first_name|default:user.username }}!</h4>
+                        <p>You are successfully logged in.</p>
+                        <a href="{% url 'profile' %}" class="btn btn-primary">View Profile</a>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <h4>You are not logged in</h4>
+                        <p>Click the button below to sign in with Google.</p>
+                        <a href="{% url 'login' %}" class="btn btn-success btn-lg">
+                            <i class="fab fa-google"></i> Sign in with Google
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
